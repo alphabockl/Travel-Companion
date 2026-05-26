@@ -2,8 +2,22 @@
 
 import { useState } from "react";
 
+const QUICK_COUNTRIES = ["France", "Canada", "Japan", "Sierra Leone"];
+
 export default function Home() {
   const [country, setCountry] = useState("");
+  const [countryData, setCountryData] = useState(null);
+
+  async function searchCountry(name) {
+    const query = name ?? country;
+    const res = await fetch(
+      `https://restcountries.com/v3.1/name/${encodeURIComponent(query)}`
+    );
+
+    const data = await res.json();
+
+    setCountryData(data[0]);
+  }
 
   return (
     <main className="min-h-screen p-10">
@@ -19,9 +33,51 @@ export default function Home() {
         className="border p-3 rounded w-full max-w-md"
       />
 
-      <p className="mt-4">
-        Searching: {country}
-      </p>
+      <button
+        type="button"
+        onClick={() => searchCountry()}
+        className="bg-blue-500 text-white px-4 py-2 rounded mt-4"
+      >
+        Search
+      </button>
+
+      <div className="flex flex-wrap gap-2 mt-4 max-w-md">
+        {QUICK_COUNTRIES.map((name) => (
+          <button
+            key={name}
+            type="button"
+            onClick={() => {
+              setCountry(name);
+              searchCountry(name);
+            }}
+            className="border px-3 py-1 rounded text-sm hover:bg-zinc-100"
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+
+      {countryData && (
+        <div className="mt-8 border p-4 rounded">
+          <img
+            src={countryData.flags.png}
+            alt={countryData.name.common}
+            width="150"
+          />
+
+          <h2 className="text-2xl font-bold mt-4">
+            {countryData.name.common}
+          </h2>
+
+          <p>
+            Capital: {countryData.capital?.[0]}
+          </p>
+
+          <p>
+            Population: {countryData.population}
+          </p>
+        </div>
+      )}
     </main>
   );
 }
