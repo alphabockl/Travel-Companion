@@ -7,16 +7,31 @@ const QUICK_COUNTRIES = ["France", "Canada", "Japan", "Sierra Leone"];
 export default function Home() {
   const [country, setCountry] = useState("");
   const [countryData, setCountryData] = useState(null);
+  const [weather, setWeather] = useState(null);
 
   async function searchCountry(name) {
     const query = name ?? country;
+
     const res = await fetch(
       `https://restcountries.com/v3.1/name/${encodeURIComponent(query)}`
     );
 
     const data = await res.json();
 
-    setCountryData(data[0]);
+    const countryInfo = data[0];
+
+    setCountryData(countryInfo);
+
+    const lat = countryInfo.capitalInfo.latlng[0];
+    const lon = countryInfo.capitalInfo.latlng[1];
+
+    const weatherRes = await fetch(
+      `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`
+    );
+
+    const weatherData = await weatherRes.json();
+
+    setWeather(weatherData.current_weather);
   }
 
   return (
@@ -76,6 +91,22 @@ export default function Home() {
           <p>
             Population: {countryData.population}
           </p>
+
+          {weather && (
+            <div className="mt-4">
+              <h3 className="font-bold">
+                Weather
+              </h3>
+
+              <p>
+                Temperature: {weather.temperature}°C
+              </p>
+
+              <p>
+                Wind Speed: {weather.windspeed}
+              </p>
+            </div>
+          )}
         </div>
       )}
     </main>
