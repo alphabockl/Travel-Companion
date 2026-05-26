@@ -8,6 +8,7 @@ export default function Home() {
   const [country, setCountry] = useState("");
   const [countryData, setCountryData] = useState(null);
   const [weather, setWeather] = useState(null);
+  const [exchangeRate, setExchangeRate] = useState(null);
 
   async function searchCountry(name) {
     const query = name ?? country;
@@ -21,6 +22,19 @@ export default function Home() {
     const countryInfo = data[0];
 
     setCountryData(countryInfo);
+
+    const currencyCode =
+      Object.keys(countryInfo.currencies)[0];
+
+    const currencyRes = await fetch(
+      `https://api.frankfurter.app/latest?from=USD&to=${currencyCode}`
+    );
+
+    const currencyData = await currencyRes.json();
+
+    setExchangeRate(
+      currencyData.rates[currencyCode]
+    );
 
     const lat = countryInfo.capitalInfo.latlng[0];
     const lon = countryInfo.capitalInfo.latlng[1];
@@ -91,6 +105,18 @@ export default function Home() {
           <p>
             Population: {countryData.population}
           </p>
+
+          {exchangeRate != null && countryData.currencies && (
+            <div className="mt-4">
+              <h3 className="font-bold">
+                Exchange Rate
+              </h3>
+              <p>
+                1 USD = {exchangeRate}{" "}
+                {Object.keys(countryData.currencies)[0]}
+              </p>
+            </div>
+          )}
 
           {weather && (
             <div className="mt-4">
